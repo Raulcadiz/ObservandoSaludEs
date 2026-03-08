@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contratos y Empresas — ObservatorioES</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="site-header__brand">
+      <h1>🔍 ObservatorioES</h1>
+      <p>Observatorio Nacional de Servicios Públicos · Datos oficiales 2019–2024</p>
+    </div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <div class="container">
+    <a href="index.html" data-page="index">🏠 Inicio</a>
+    <a href="dependencia.html" data-page="dependencia">⚠️ Dependencia</a>
+    <a href="sanidad.html" data-page="sanidad">🏥 Sanidad</a>
+    <a href="contratos.html" data-page="contratos" class="active">📋 Contratos</a>
+    <a href="comparativa.html" data-page="comparativa">📊 Comparativa</a>
+  </div>
+</nav>
+
+<main class="page-content">
+  <div class="container">
+
+    <div class="section__header">
+      <h2 class="section__title">Contratos públicos sanitarios y sociales</h2>
+      <span class="section__subtitle">Empresas · Importes · Organismos · PLACE y boletines oficiales</span>
+    </div>
+
+    <div class="alert alert-info">
+      ℹ️ Datos procedentes de la <strong>Plataforma de Contratación del Sector Público (PLACE)</strong>
+      y boletines oficiales (BOE, BOJA, BOCM, DOGC…). Se muestran contratos del sector sanitario
+      y de servicios sociales (dependencia).
+    </div>
+
+    <!-- Ranking empresas -->
+    <div class="section">
+      <div class="section__header">
+        <h3 class="section__title">Top 10 empresas por importe adjudicado</h3>
+        <span class="section__subtitle">Importe acumulado en contratos sanitarios y sociales</span>
+      </div>
+      <div class="grid-2">
+        <div class="chart-box">
+          <div style="height:320px"><canvas id="chart-ranking-empresas"></canvas></div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Empresa</th>
+                <th>CIF</th>
+                <th>Importe total</th>
+                <th>Contratos</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody">
+              <tr><td colspan="5" class="loading"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buscador de contratos -->
+    <div class="section">
+      <div class="section__header">
+        <h3 class="section__title">
+          Contratos adjudicados
+          <span id="contratos-total" style="font-size:.9rem;font-weight:400;color:var(--color-muted)"></span>
+        </h3>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="buscar-empresa">Empresa</label>
+          <input type="text" id="buscar-empresa" placeholder="Quirónsalud, Vithas, Ribera...">
+        </div>
+        <div class="filter-group">
+          <label for="filtro-comunidad">Comunidad</label>
+          <select id="filtro-comunidad">
+            <option value="">Todas</option>
+            <option>Andalucía</option><option>Cataluña</option><option>Madrid</option>
+            <option>Valencia</option><option>Galicia</option><option>País Vasco</option>
+            <option>Castilla y León</option><option>Castilla-La Mancha</option>
+            <option>Aragón</option><option>Extremadura</option><option>Asturias</option>
+            <option>Murcia</option><option>Navarra</option><option>Canarias</option>
+            <option>Baleares</option><option>Cantabria</option><option>La Rioja</option>
+            <option>Ceuta</option><option>Melilla</option><option>Nacional</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filtro-importe">Importe mínimo (€)</label>
+          <input type="number" id="filtro-importe" placeholder="p.ej. 1000000" min="0" step="1000000">
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="empresa">Empresa ↕</th>
+              <th>CIF</th>
+              <th data-sort="importe">Importe ↕</th>
+              <th data-sort="comunidad">CCAA ↕</th>
+              <th>Organismo</th>
+              <th data-sort="fecha_adjudicacion">Fecha ↕</th>
+              <th>Tipo</th>
+            </tr>
+          </thead>
+          <tbody id="contratos-table-body"></tbody>
+        </table>
+        <div class="pagination" id="contratos-paginacion"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p><strong>ObservatorioES</strong> · Observatorio ciudadano de servicios públicos</p>
+  <p>Fuente contratos: PLACE – Plataforma de Contratación del Sector Público · BOE · BOJA · BOCM · DOGC</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/contratos.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

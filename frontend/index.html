@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ObservatorioES — Servicios Públicos en España</title>
+<meta name="description" content="Observatorio ciudadano de servicios públicos en España. Datos de dependencia, sanidad, contratos y privatización por comunidad autónoma.">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  .chart-canvas { height: 280px; }
+  .map-tooltip .leaflet-tooltip-content { padding: 0; }
+  .hero-stat { font-size: 1rem; color: rgba(255,255,255,.7); margin-top: 4px; }
+  #chart-fallecidos-nacional, #chart-conciertos-nacional { height: 280px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="site-header__brand">
+      <h1>🔍 ObservatorioES</h1>
+      <p>Observatorio Nacional de Servicios Públicos · Datos oficiales 2019–2024</p>
+    </div>
+    <div class="site-header__badge">
+      Fuentes: IMSERSO · Ministerio de Sanidad · INE · PLACE
+    </div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <div class="container">
+    <a href="index.html" data-page="index" class="active">
+      <span class="main-nav__icon">🏠</span> Inicio
+    </a>
+    <a href="dependencia.html" data-page="dependencia">
+      <span class="main-nav__icon">⚠️</span> Dependencia
+    </a>
+    <a href="sanidad.html" data-page="sanidad">
+      <span class="main-nav__icon">🏥</span> Sanidad
+    </a>
+    <a href="contratos.html" data-page="contratos">
+      <span class="main-nav__icon">📋</span> Contratos
+    </a>
+    <a href="comparativa.html" data-page="comparativa">
+      <span class="main-nav__icon">📊</span> Comparativa
+    </a>
+  </div>
+</nav>
+
+<main class="page-content">
+  <div class="container">
+
+    <div class="alert alert-warning" style="margin-bottom:24px">
+      ⚠️ <strong>Nota metodológica:</strong> Los datos de dependencia son estimaciones basadas en los informes publicados por el IMSERSO (Panel SAAD).
+      Los contratos proceden del PLACE y boletines oficiales. Este observatorio tiene carácter informativo y analítico, no jurídico.
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-card--danger" id="kpi-fallecidos">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">Fallecidos esperando dependencia (acumulado)</div>
+      </div>
+      <div class="kpi-card kpi-card--danger" id="kpi-fallecidos-anyo">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">–</div>
+      </div>
+      <div class="kpi-card kpi-card--warning" id="kpi-conciertos">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">–</div>
+      </div>
+      <div class="kpi-card kpi-card--blue" id="kpi-privatizacion">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">–</div>
+      </div>
+    </div>
+
+    <!-- Mapa -->
+    <div class="section">
+      <div class="section__header">
+        <h2 class="section__title">Mapa por comunidad autónoma</h2>
+        <span class="section__subtitle">Pasa el ratón sobre cada comunidad para ver detalles</span>
+      </div>
+
+      <div id="map-container">
+        <div class="map-controls">
+          <label for="indicador-select" style="font-weight:600;font-size:.9rem">Indicador:</label>
+          <select id="indicador-select">
+            <option value="fallecidos_dependencia">Fallecidos esperando dependencia</option>
+            <option value="tasa_fallecidos_100k">Tasa fallecidos / 100.000 hab.</option>
+            <option value="personas_espera_cirugia">Lista de espera quirúrgica</option>
+            <option value="gasto_conciertos_millones">Gasto sanidad privada (M€)</option>
+          </select>
+
+          <label for="anyo-mapa" style="font-weight:600;font-size:.9rem">Año:</label>
+          <select id="anyo-mapa">
+            <option value="2024" selected>2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+            <option value="2020">2020</option>
+            <option value="2019">2019</option>
+          </select>
+        </div>
+
+        <div id="map"></div>
+
+        <div id="map-legend" class="map-legend"></div>
+      </div>
+    </div>
+
+    <!-- Gráficos principales -->
+    <div class="grid-2">
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">Fallecidos esperando dependencia (España)</h3>
+        </div>
+        <div style="height:280px">
+          <canvas id="chart-fallecidos-nacional"></canvas>
+        </div>
+        <p class="chart-box__note">Fuente: IMSERSO – Panel SAAD. Personas fallecidas con resolución pendiente o sin prestación asignada.</p>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">Gasto público vs. sanidad privada concertada</h3>
+        </div>
+        <div style="height:280px">
+          <canvas id="chart-conciertos-nacional"></canvas>
+        </div>
+        <p class="chart-box__note">Fuente: Ministerio de Sanidad – SNS. Gasto en millones de euros.</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p><strong>ObservatorioES</strong> · Observatorio ciudadano de servicios públicos</p>
+  <p>Datos procedentes de: IMSERSO, Ministerio de Sanidad, INE, PLACE, Boletines Oficiales</p>
+  <p style="margin-top:8px;font-size:.78rem">
+    Este proyecto tiene carácter informativo y analítico. No constituye acusación jurídica.
+  </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/map.js"></script>
+<script src="js/contratos.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

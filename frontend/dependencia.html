@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dependencia — ObservatorioES</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="site-header__brand">
+      <h1>🔍 ObservatorioES</h1>
+      <p>Observatorio Nacional de Servicios Públicos · Datos oficiales 2019–2024</p>
+    </div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <div class="container">
+    <a href="index.html" data-page="index">🏠 Inicio</a>
+    <a href="dependencia.html" data-page="dependencia" class="active">⚠️ Dependencia</a>
+    <a href="sanidad.html" data-page="sanidad">🏥 Sanidad</a>
+    <a href="contratos.html" data-page="contratos">📋 Contratos</a>
+    <a href="comparativa.html" data-page="comparativa">📊 Comparativa</a>
+  </div>
+</nav>
+
+<main class="page-content">
+  <div class="container">
+
+    <div class="section__header">
+      <h2 class="section__title">Sistema de Dependencia en España</h2>
+      <span class="section__subtitle">Fallecidos esperando prestación · Por comunidad autónoma</span>
+    </div>
+
+    <div class="alert alert-info">
+      ℹ️ El Sistema para la Autonomía y Atención a la Dependencia (SAAD) reconoce el derecho a prestación
+      de personas en situación de dependencia. Los datos muestran cuántas personas fallecen
+      <strong>antes de recibir la prestación reconocida o sin resolución de su valoración</strong>.
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-card--danger" id="kpi-fallecidos-dep">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">–</div>
+      </div>
+      <div class="kpi-card kpi-card--danger" id="kpi-ritmo">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">Personas fallecidas por día (2024)</div>
+      </div>
+      <div class="kpi-card kpi-card--warning" id="kpi-peor-ccaa">
+        <div class="kpi-card__value" style="font-size:1.4rem">–</div>
+        <div class="kpi-card__label">CCAA con más fallecidos (2024)</div>
+      </div>
+      <div class="kpi-card kpi-card--warning" id="kpi-peor-tasa">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">Mayor tasa fallecidos / 100.000 hab.</div>
+      </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="grid-2" style="margin-bottom:var(--space-xl)">
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">Evolución nacional (2019–2024)</h3>
+        </div>
+        <div style="height:280px"><canvas id="chart-dep-nacional"></canvas></div>
+        <p class="chart-box__note">Total España. Fuente: IMSERSO – Panel SAAD.</p>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">Ranking por CCAA (2024)</h3>
+        </div>
+        <div style="height:280px"><canvas id="chart-dep-ranking"></canvas></div>
+        <p class="chart-box__note">Top 10 comunidades por número de fallecidos esperando dependencia.</p>
+      </div>
+    </div>
+
+    <div class="chart-box" style="margin-bottom:var(--space-xl)">
+      <div class="chart-box__header">
+        <h3 class="chart-box__title">Evolución por CCAA (5 principales)</h3>
+      </div>
+      <div style="height:360px"><canvas id="chart-dep-ccaa"></canvas></div>
+      <p class="chart-box__note">Andalucía, Madrid, Cataluña, Valencia y Galicia. Fuente: IMSERSO – Panel SAAD.</p>
+    </div>
+
+    <!-- Tabla detallada -->
+    <div class="section">
+      <div class="section__header">
+        <h3 class="section__title">Datos detallados por CCAA y año</h3>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="dep-anyo">Año</label>
+          <select id="dep-anyo" onchange="filtrarTablaDep()">
+            <option value="">Todos</option>
+            <option value="2024" selected>2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+            <option value="2020">2020</option>
+            <option value="2019">2019</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="dep-ccaa">Comunidad</label>
+          <input type="text" id="dep-ccaa" placeholder="Buscar..." oninput="filtrarTablaDep()">
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Comunidad</th>
+              <th>Año</th>
+              <th>Fallecidos</th>
+              <th>Tasa / 100k</th>
+              <th>En espera</th>
+              <th>Días espera</th>
+              <th>Beneficiarios</th>
+            </tr>
+          </thead>
+          <tbody id="dep-table-body">
+            <tr><td colspan="7" class="loading"><div class="spinner"></div> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p><strong>ObservatorioES</strong> · Observatorio ciudadano de servicios públicos</p>
+  <p>Fuente dependencia: IMSERSO – Panel SAAD (datos basados en informes publicados)</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/contratos.js"></script>
+<script src="js/main.js"></script>
+<script>
+  let depData = [];
+
+  async function cargarTablaDep() {
+    const anyo = document.getElementById("dep-anyo").value;
+    depData = await api.dependencia.all(anyo ? { anyo } : {});
+    filtrarTablaDep();
+  }
+
+  function filtrarTablaDep() {
+    const anyo = document.getElementById("dep-anyo").value;
+    const busq = document.getElementById("dep-ccaa").value.toLowerCase();
+    const fil = depData.filter(r =>
+      (!anyo || String(r.anyo) === anyo) &&
+      (!busq || r.comunidad.toLowerCase().includes(busq))
+    ).sort((a,b) => b.fallecidos - a.fallecidos);
+
+    document.getElementById("dep-table-body").innerHTML = fil.map(r => `
+      <tr>
+        <td><strong>${r.comunidad}</strong></td>
+        <td>${r.anyo}</td>
+        <td style="color:var(--color-danger);font-weight:700">${Number(r.fallecidos).toLocaleString("es-ES")}</td>
+        <td>${r.tasa_por_100k?.toFixed(1) || "–"}</td>
+        <td>${Number(r.personas_espera).toLocaleString("es-ES")}</td>
+        <td>${r.tiempo_medio_dias} días</td>
+        <td>${Number(r.beneficiarios).toLocaleString("es-ES")}</td>
+      </tr>
+    `).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--color-muted)">Sin resultados</td></tr>';
+  }
+
+  document.addEventListener("DOMContentLoaded", cargarTablaDep);
+</script>
+</body>
+</html>

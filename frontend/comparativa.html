@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativa — ObservatorioES</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="site-header__brand">
+      <h1>🔍 ObservatorioES</h1>
+      <p>Observatorio Nacional de Servicios Públicos · Datos oficiales 2019–2024</p>
+    </div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <div class="container">
+    <a href="index.html" data-page="index">🏠 Inicio</a>
+    <a href="dependencia.html" data-page="dependencia">⚠️ Dependencia</a>
+    <a href="sanidad.html" data-page="sanidad">🏥 Sanidad</a>
+    <a href="contratos.html" data-page="contratos">📋 Contratos</a>
+    <a href="comparativa.html" data-page="comparativa" class="active">📊 Comparativa</a>
+  </div>
+</nav>
+
+<main class="page-content">
+  <div class="container">
+
+    <div class="section__header">
+      <h2 class="section__title">Comparativa por partido gobernante</h2>
+      <span class="section__subtitle">Gasto en privatización, fallecidos y espera según ideología del gobierno autonómico</span>
+    </div>
+
+    <div class="alert alert-warning">
+      ⚠️ La correlación entre partido gobernante y resultado sanitario no implica necesariamente causalidad directa.
+      Los datos permiten observar tendencias estructurales para el análisis ciudadano.
+    </div>
+
+    <div class="grid-2" style="margin-bottom:var(--space-xl)">
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">% Gasto en sanidad privada por partido (media autonómica)</h3>
+        </div>
+        <div style="height:300px"><canvas id="chart-partido-priv"></canvas></div>
+        <p class="chart-box__note">Media del % de gasto sanitario destinado a conciertos privados, agrupado por partido gobernante.</p>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">Distribución CCAA por partido gobernante (2024)</h3>
+        </div>
+        <div style="height:300px"><canvas id="chart-partidos-dona"></canvas></div>
+        <p class="chart-box__note">Número de comunidades autónomas gobernadas por cada partido en 2024.</p>
+      </div>
+    </div>
+
+    <div class="chart-box" style="margin-bottom:var(--space-xl)">
+      <div class="chart-box__header">
+        <h3 class="chart-box__title">Tasa de fallecidos en dependencia vs. días de espera quirúrgica (2024)</h3>
+        <span style="font-size:.85rem;color:var(--color-muted)">Top 10 CCAA por tasa de fallecidos</span>
+      </div>
+      <div style="height:350px"><canvas id="chart-comparativa"></canvas></div>
+      <p class="chart-box__note">Fuente: IMSERSO – Panel SAAD (dependencia) · Ministerio de Sanidad – SNS (espera quirúrgica).</p>
+    </div>
+
+    <!-- Tabla de partidos -->
+    <div class="section">
+      <div class="section__header">
+        <h3 class="section__title">Indicadores medios por partido gobernante</h3>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Partido</th>
+              <th>Media gasto público sanidad (M€)</th>
+              <th>Media gasto privada (M€)</th>
+              <th>% Privatización</th>
+              <th>CCAA analizadas</th>
+            </tr>
+          </thead>
+          <tbody id="partidos-table-body">
+            <tr><td colspan="5" class="loading"><div class="spinner"></div> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tabla por CCAA con partido -->
+    <div class="section">
+      <div class="section__header">
+        <h3 class="section__title">Partido gobernante por CCAA (2024)</h3>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Comunidad</th>
+              <th>Partido</th>
+              <th>Fallecidos dep. 2024</th>
+              <th>Espera quirúrgica 2024</th>
+              <th>Gasto privada (M€)</th>
+              <th>% Privatización</th>
+            </tr>
+          </thead>
+          <tbody id="ccaa-partidos-tbody">
+            <tr><td colspan="6" class="loading"><div class="spinner"></div> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p><strong>ObservatorioES</strong> · Observatorio ciudadano de servicios públicos</p>
+  <p>Fuentes: IMSERSO · Ministerio de Sanidad · INE · PLACE</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/contratos.js"></script>
+<script src="js/main.js"></script>
+<script>
+  async function cargarTablaPartidos() {
+    const datos = await api.presupuesto.porPartido();
+    const tbody = document.getElementById("partidos-table-body");
+    const COLORES_PARTIDO = { PP:"#1d4ed8",PSOE:"#dc2626",PNV:"#15803d",CC:"#7c3aed",PSC:"#b91c1c",JxC:"#a16207",PSPV:"#b91c1c" };
+    tbody.innerHTML = datos.map(d => {
+      const c = COLORES_PARTIDO[d.partido] || "#475569";
+      const badge = `badge-${d.partido.split("/")[0]}`;
+      return `<tr>
+        <td><span class="badge-partido ${badge}">${d.partido}</span></td>
+        <td>${d.media_gasto_publico?.toFixed(0)} M€</td>
+        <td>${d.media_gasto_conciertos?.toFixed(0)} M€</td>
+        <td style="color:${d.media_pct_privatizacion > 20 ? 'var(--color-danger)' : 'var(--color-text)'};font-weight:700">
+          ${d.media_pct_privatizacion?.toFixed(1)}%
+        </td>
+        <td style="text-align:center">${d.num_registros}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  async function cargarTablaCCAAPartidos() {
+    const [partidos, dep, san] = await Promise.all([
+      api.presupuesto.partidosMapa(2024),
+      api.dependencia.all({ anyo: 2024 }),
+      api.sanidad.all({ anyo: 2024 }),
+    ]);
+    const depMap = Object.fromEntries(dep.map(d => [d.comunidad, d]));
+    const sanMap = Object.fromEntries(san.map(s => [s.comunidad, s]));
+    const tbody = document.getElementById("ccaa-partidos-tbody");
+    tbody.innerHTML = partidos.map(p => {
+      const d = depMap[p.comunidad] || {};
+      const s = sanMap[p.comunidad] || {};
+      const badge = `badge-${p.partido.split("/")[0]}`;
+      const pct = s.gasto_publico_millones
+        ? ((s.gasto_conciertos_millones / s.gasto_publico_millones) * 100).toFixed(1)
+        : "–";
+      const pctColor = parseFloat(pct) > 20 ? "var(--color-danger)" : parseFloat(pct) > 10 ? "var(--color-warning)" : "var(--color-text)";
+      return `<tr>
+        <td><strong>${p.comunidad}</strong></td>
+        <td><span class="badge-partido ${badge}">${p.partido}</span></td>
+        <td style="color:var(--color-danger);font-weight:600">${Number(d.fallecidos || 0).toLocaleString("es-ES")}</td>
+        <td>${Number(s.personas_espera_quirurgica || 0).toLocaleString("es-ES")}</td>
+        <td>${s.gasto_conciertos_millones?.toFixed(0) || "–"} M€</td>
+        <td style="color:${pctColor};font-weight:600">${pct}%</td>
+      </tr>`;
+    }).join("");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    cargarTablaPartidos();
+    cargarTablaCCAAPartidos();
+  });
+</script>
+</body>
+</html>

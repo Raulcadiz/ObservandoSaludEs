@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanidad — ObservatorioES</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="site-header__brand">
+      <h1>🔍 ObservatorioES</h1>
+      <p>Observatorio Nacional de Servicios Públicos · Datos oficiales 2019–2024</p>
+    </div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <div class="container">
+    <a href="index.html" data-page="index">🏠 Inicio</a>
+    <a href="dependencia.html" data-page="dependencia">⚠️ Dependencia</a>
+    <a href="sanidad.html" data-page="sanidad" class="active">🏥 Sanidad</a>
+    <a href="contratos.html" data-page="contratos">📋 Contratos</a>
+    <a href="comparativa.html" data-page="comparativa">📊 Comparativa</a>
+  </div>
+</nav>
+
+<main class="page-content">
+  <div class="container">
+
+    <div class="section__header">
+      <h2 class="section__title">Sanidad pública en España</h2>
+      <span class="section__subtitle">Listas de espera · Privatización · Por comunidad autónoma</span>
+    </div>
+
+    <div class="alert alert-info">
+      ℹ️ Los datos de listas de espera proceden del <strong>Sistema Nacional de Salud (SNS)</strong>.
+      El gasto en conciertos sanitarios refleja el dinero público destinado a centros privados concertados
+      para reducir esperas.
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-card--danger" id="kpi-espera-total">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">–</div>
+      </div>
+      <div class="kpi-card kpi-card--warning" id="kpi-dias-espera">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">Días de espera máxima para cirugía</div>
+      </div>
+      <div class="kpi-card kpi-card--warning" id="kpi-conc-total">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">–</div>
+      </div>
+      <div class="kpi-card kpi-card--blue" id="kpi-pct-priv">
+        <div class="kpi-card__value">–</div>
+        <div class="kpi-card__label">–</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:var(--space-xl)">
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">Gasto público vs. sanidad privada (M€)</h3>
+        </div>
+        <div style="height:300px"><canvas id="chart-conciertos"></canvas></div>
+        <p class="chart-box__note">Fuente: Ministerio de Sanidad – SNS. Total nacional.</p>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-box__header">
+          <h3 class="chart-box__title">Ranking espera quirúrgica por CCAA (2024)</h3>
+        </div>
+        <div style="height:300px"><canvas id="chart-espera-ranking"></canvas></div>
+        <p class="chart-box__note">Top 10 comunidades por número de personas en lista de espera quirúrgica.</p>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="section">
+      <div class="section__header">
+        <h3 class="section__title">Datos por CCAA y año</h3>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label>Año</label>
+          <select id="san-anyo" onchange="cargarTablaSan()">
+            <option value="2024" selected>2024</option>
+            <option value="2019">2019</option>
+            <option value="">Todos</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Comunidad</th>
+              <th>Año</th>
+              <th>Espera quirúrgica</th>
+              <th>Días cirug.</th>
+              <th>Espera consulta</th>
+              <th>Días consulta</th>
+              <th>Conciertos (M€)</th>
+              <th>Gasto público (M€)</th>
+              <th>% Privatización</th>
+            </tr>
+          </thead>
+          <tbody id="san-table-body">
+            <tr><td colspan="9" class="loading"><div class="spinner"></div> Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p><strong>ObservatorioES</strong> · Observatorio ciudadano de servicios públicos</p>
+  <p>Fuente: Ministerio de Sanidad – Indicadores SNS (datos basados en informes publicados)</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/contratos.js"></script>
+<script src="js/main.js"></script>
+<script>
+  async function cargarTablaSan() {
+    const anyo = document.getElementById("san-anyo").value;
+    const datos = await api.sanidad.all(anyo ? { anyo } : {});
+    const tbody = document.getElementById("san-table-body");
+    tbody.innerHTML = datos.sort((a,b) => b.personas_espera_quirurgica - a.personas_espera_quirurgica).map(r => {
+      const pct = r.gasto_publico_millones
+        ? ((r.gasto_conciertos_millones / r.gasto_publico_millones) * 100).toFixed(1)
+        : "–";
+      const pctColor = parseFloat(pct) > 20 ? "var(--color-danger)" : parseFloat(pct) > 10 ? "var(--color-warning)" : "var(--color-ok)";
+      return `<tr>
+        <td><strong>${r.comunidad}</strong></td>
+        <td>${r.anyo}</td>
+        <td style="color:var(--color-danger);font-weight:700">${Number(r.personas_espera_quirurgica).toLocaleString("es-ES")}</td>
+        <td>${r.dias_espera_cirugia} días</td>
+        <td>${Number(r.personas_espera_consulta).toLocaleString("es-ES")}</td>
+        <td>${r.dias_espera_consulta} días</td>
+        <td>${r.gasto_conciertos_millones?.toFixed(0)} M€</td>
+        <td>${r.gasto_publico_millones?.toFixed(0)} M€</td>
+        <td style="color:${pctColor};font-weight:700">${pct}%</td>
+      </tr>`;
+    }).join("");
+  }
+  document.addEventListener("DOMContentLoaded", cargarTablaSan);
+</script>
+</body>
+</html>
